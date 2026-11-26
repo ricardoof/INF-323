@@ -1,0 +1,11 @@
+<.form :let={f} for={@changeset} action={@action}>
+  <.input field={f[:title]} type="text" label="Title" />
+  <.input field={f[:slug]} type="text" label="Slug" />
+  <.input field={f[:summary]} type="textarea" label="Summary" />
+  <.input field={f[:release_date]} type="date" label="Release date" />
+  <.input field={f[:cover_url]} type="text" label="Cover url" />
+  <footer>
+    <.button variant="primary">Save Game</.button>
+    <.button :if={@return_to} href={@return_to}>Cancel</.button>
+  </footer>
+</.form>

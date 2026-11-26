@@ -1,0 +1,29 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Listing Games
+    <:actions>
+      <.button href={~p"/games/new"}>
+        <.icon name="hero-plus" /> New Game
+      </.button>
+    </:actions>
+  </.header>
+
+  <.table id="games" rows={@games} row_click={&JS.navigate(~p"/games/#{&1}")}>
+    <:col :let={game} label="Title">{game.title}</:col>
+    <:col :let={game} label="Slug">{game.slug}</:col>
+    <:col :let={game} label="Summary">{game.summary}</:col>
+    <:col :let={game} label="Release date">{game.release_date}</:col>
+    <:col :let={game} label="Cover url">{game.cover_url}</:col>
+    <:action :let={game}>
+      <div class="sr-only">
+        <.link navigate={~p"/games/#{game}"}>Show</.link>
+      </div>
+      <.link navigate={~p"/games/#{game}/edit"}>Edit</.link>
+    </:action>
+    <:action :let={game}>
+      <.link href={~p"/games/#{game}"} method="delete" data-confirm="Are you sure?">
+        Delete
+      </.link>
+    </:action>
+  </.table>
+</Layouts.app>

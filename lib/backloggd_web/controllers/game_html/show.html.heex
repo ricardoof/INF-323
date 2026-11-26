@@ -1,0 +1,22 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Game {@game.id}
+    <:subtitle>This is a game record from your database.</:subtitle>
+    <:actions>
+      <.button navigate={~p"/games"}>
+        <.icon name="hero-arrow-left" />
+      </.button>
+      <.button variant="primary" navigate={~p"/games/#{@game}/edit?return_to=show"}>
+        <.icon name="hero-pencil-square" /> Edit game
+      </.button>
+    </:actions>
+  </.header>
+
+  <.list>
+    <:item title="Title">{@game.title}</:item>
+    <:item title="Slug">{@game.slug}</:item>
+    <:item title="Summary">{@game.summary}</:item>
+    <:item title="Release date">{@game.release_date}</:item>
+    <:item title="Cover url">{@game.cover_url}</:item>
+  </.list>
+</Layouts.app>
