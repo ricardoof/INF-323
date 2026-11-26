@@ -37,6 +37,8 @@ defmodule Backloggd.Catalog do
   """
   def get_game!(id), do: Repo.get!(Game, id)
 
+  def get_game_by_slug!(slug), do: Repo.get_by!(Game, slug: slug)
+
   @doc """
   Creates a game.
 

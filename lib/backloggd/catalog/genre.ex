@@ -7,6 +7,8 @@ defmodule Backloggd.Catalog.Genre do
     field :slug, :string
     field :user_id, :id
 
+    many_to_many :games, Backloggd.Catalog.Game, join_through: "game_genres"
+
     timestamps(type: :utc_datetime)
   end
 

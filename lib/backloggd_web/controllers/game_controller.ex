@@ -27,18 +27,18 @@ defmodule BackloggdWeb.GameController do
   end
 
   def show(conn, %{"id" => id}) do
-    game = Catalog.get_game!(id)
+    game = Catalog.get_game_by_slug!(id)
     render(conn, :show, game: game)
   end
 
   def edit(conn, %{"id" => id}) do
-    game = Catalog.get_game!(id)
+    game = Catalog.get_game_by_slug!(id)
     changeset = Catalog.change_game(game)
     render(conn, :edit, game: game, changeset: changeset)
   end
 
   def update(conn, %{"id" => id, "game" => game_params}) do
-    game = Catalog.get_game!(id)
+    game = Catalog.get_game_by_slug!(id)
 
     case Catalog.update_game(game, game_params) do
       {:ok, game} ->
@@ -52,7 +52,7 @@ defmodule BackloggdWeb.GameController do
   end
 
   def delete(conn, %{"id" => id}) do
-    game = Catalog.get_game!(id)
+    game = Catalog.get_game_by_slug!(id)
     {:ok, _game} = Catalog.delete_game(game)
 
     conn

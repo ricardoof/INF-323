@@ -3,8 +3,8 @@ defmodule BackloggdWeb.GameControllerTest do
 
   import Backloggd.CatalogFixtures
 
-  @create_attrs %{title: "some title", summary: "some summary", slug: "some slug", release_date: ~D[2026-11-25], cover_url: "some cover_url"}
-  @update_attrs %{title: "some updated title", summary: "some updated summary", slug: "some updated slug", release_date: ~D[2026-11-26], cover_url: "some updated cover_url"}
+  @create_attrs %{title: "some title", summary: "some summary", slug: "some-slug", release_date: ~D[2026-11-25], cover_url: "some cover_url"}
+  @update_attrs %{title: "some updated title", summary: "some updated summary", release_date: ~D[2026-11-26], cover_url: "some updated cover_url"}
   @invalid_attrs %{title: nil, summary: nil, slug: nil, release_date: nil, cover_url: nil}
 
   describe "index" do
@@ -29,7 +29,7 @@ defmodule BackloggdWeb.GameControllerTest do
       assert redirected_to(conn) == ~p"/games/#{id}"
 
       conn = get(conn, ~p"/games/#{id}")
-      assert html_response(conn, 200) =~ "Game #{id}"
+      assert html_response(conn, 200) =~ "some title"
     end
 
     test "renders errors when data is invalid", %{conn: conn} do

@@ -13,7 +13,9 @@
     <:col :let={game} label="Slug">{game.slug}</:col>
     <:col :let={game} label="Summary">{game.summary}</:col>
     <:col :let={game} label="Release date">{game.release_date}</:col>
-    <:col :let={game} label="Cover url">{game.cover_url}</:col>
+    <:col :let={game} label="Capa">
+      <img src={game.cover_url} alt={"Capa de #{game.title}"} class="w-16 rounded" />
+    </:col>
     <:action :let={game}>
       <div class="sr-only">
         <.link navigate={~p"/games/#{game}"}>Show</.link>

@@ -17,6 +17,8 @@
     <:item title="Slug">{@game.slug}</:item>
     <:item title="Summary">{@game.summary}</:item>
     <:item title="Release date">{@game.release_date}</:item>
-    <:item title="Cover url">{@game.cover_url}</:item>
+    <:item title="Cover url">
+      <img src={@game.cover_url} alt={"Capa de #{@game.title}"} class="w-44 rounded" />
+    </:item>
   </.list>
 </Layouts.app>

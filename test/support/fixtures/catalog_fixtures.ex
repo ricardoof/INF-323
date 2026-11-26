@@ -7,7 +7,7 @@ defmodule Backloggd.CatalogFixtures do
   @doc """
   Generate a unique game slug.
   """
-  def unique_game_slug, do: "some slug#{System.unique_integer([:positive])}"
+  def unique_game_slug, do: "some-slug#{System.unique_integer([:positive])}"
 
   @doc """
   Generate a game.

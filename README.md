@@ -1,18 +1,34 @@
 # Backloggd
 
-To start your Phoenix server:
+## Pré-requisitos
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+- Elixir e Erlang
+- PostgreSQL rodando, com usuário `postgres` e senha `postgres`:
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+  ```bash
+  sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+  ```
 
-Ready to run in production? Please [check our deployment guides](https://phoenix.hexdocs.pm/deployment.html).
+- Ferramentas de compilação (necessárias para o `bcrypt_elixir`):
 
-## Learn more
+  ```bash
+  sudo apt install build-essential
+  ```
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://phoenix.hexdocs.pm/overview.html
-* Docs: https://phoenix.hexdocs.pm
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+## Setup
+
+```bash
+mix setup        # dependências, banco, migrations e seed
+mix phx.server
+```
+
+Acesse http://localhost:4000. Em desenvolvimento, os emails de login
+(link mágico) aparecem em http://localhost:4000/dev/mailbox.
+
+Para recriar o banco do zero com o seed: `mix ecto.reset`.
+
+## Organização
+
+- `Backloggd.Accounts`: usuários e autenticação
+- `Backloggd.Catalog`: jogos, plataformas e gêneros
+- `Backloggd.Library`: logs e reviews (só schemas; funções de contexto e telas ficam com o time)
