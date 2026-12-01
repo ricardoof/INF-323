@@ -198,10 +198,15 @@ defmodule BackloggdWeb.UserAuth do
   defp signed_in_path(_conn), do: ~p"/"
 
   @doc """
-  Plug for routes that require the user to be authenticated.
+  Returns the logged in user, or nil when nobody is logged in.
   """
+  def current_user(conn) do
+    conn.assigns.current_scope && conn.assigns.current_scope.user
+  end
+
+
   def require_authenticated_user(conn, _opts) do
-    if conn.assigns.current_scope && conn.assigns.current_scope.user do
+    if current_user(conn) do
       conn
     else
       conn
