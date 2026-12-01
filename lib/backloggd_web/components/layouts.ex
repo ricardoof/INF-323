@@ -12,61 +12,58 @@ defmodule BackloggdWeb.Layouts do
   embed_templates "layouts/*"
 
   @doc """
-  Renders your app layout.
-
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
-
-  ## Examples
-
-      <Layouts.app flash={@flash}>
-        <h1>Content</h1>
-      </Layouts.app>
-
+  Tema do daisyUI usado no site. Para trocar, mude o nome aqui e no
+  `themes:` do assets/css/app.css.
   """
+  def theme, do: "night"
+
   attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
-
+  attr :current_scope, :map, default: nil, doc: "the current scope"
+  attr :search, :string, default: nil, doc: "texto já digitado na busca"
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://phoenix.hexdocs.pm/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </header>
+    <div data-theme={theme()} class="flex min-h-screen flex-col bg-base-100 text-base-content">
+      <header class="bg-base-200">
+        <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-6 py-3">
+          <.link navigate={~p"/"} class="mr-auto text-2xl font-bold">Backloggd</.link>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
-    </main>
+          <div class="flex items-center gap-4 text-sm font-semibold">
+            <%= if @current_scope && @current_scope.user do %>
+              <.link href={~p"/users/settings"} class="hover:text-primary">
+                {@current_scope.user.username}
+              </.link>
+              <.link href={~p"/users/log-out"} method="delete" class="hover:text-primary">Sair</.link>
+            <% else %>
+              <.link href={~p"/users/log-in"} class="hover:text-primary">Entrar</.link>
+              <.link href={~p"/users/register"} class="hover:text-primary">Criar conta</.link>
+            <% end %>
+            <.link navigate={~p"/games"} class="hover:text-primary">Jogos</.link>
+          </div>
+
+          <form action={~p"/games"} method="get" role="search" class="w-full sm:w-64">
+            <label class="input input-sm w-full">
+              <.icon name="hero-magnifying-glass" class="size-4 opacity-60" />
+              <input type="search" name="q" value={@search} placeholder="Buscar jogos" aria-label="Buscar jogos" />
+            </label>
+          </form>
+        </nav>
+      </header>
+
+      <main class="flex-1">
+        <div class="mx-auto max-w-6xl px-6 py-8">
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+
+      <footer class="bg-base-200">
+        <div class="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-6 py-5 text-sm text-base-content/60">
+          <.link navigate={~p"/games"} class="font-semibold hover:text-primary">Jogos</.link>
+          <span>Backloggd, projeto de estudo em Phoenix.</span>
+        </div>
+      </footer>
+    </div>
 
     <.flash_group flash={@flash} />
     """

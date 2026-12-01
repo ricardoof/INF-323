@@ -1,31 +1,60 @@
-<Layouts.app flash={@flash}>
-  <.header>
-    Listing Games
-    <:actions>
-      <.button href={~p"/games/new"}>
-        <.icon name="hero-plus" /> New Game
-      </.button>
-    </:actions>
-  </.header>
-
-  <.table id="games" rows={@games} row_click={&JS.navigate(~p"/games/#{&1}")}>
-    <:col :let={game} label="Title">{game.title}</:col>
-    <:col :let={game} label="Slug">{game.slug}</:col>
-    <:col :let={game} label="Summary">{game.summary}</:col>
-    <:col :let={game} label="Release date">{game.release_date}</:col>
-    <:col :let={game} label="Capa">
-      <img src={game.cover_url} alt={"Capa de #{game.title}"} class="w-16 rounded" />
-    </:col>
-    <:action :let={game}>
-      <div class="sr-only">
-        <.link navigate={~p"/games/#{game}"}>Show</.link>
-      </div>
-      <.link navigate={~p"/games/#{game}/edit"}>Edit</.link>
-    </:action>
-    <:action :let={game}>
-      <.link href={~p"/games/#{game}"} method="delete" data-confirm="Are you sure?">
-        Delete
+<Layouts.app flash={@flash} current_scope={@current_scope} search={@q}>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div class="flex items-center gap-4">
+      <p class="text-base-content/60">
+        {length(@games)} {if length(@games) == 1, do: "jogo", else: "jogos"}
+        <span :if={@q != ""}>para “{@q}”</span>
+      </p>
+      <.link
+        :if={@current_scope && @current_scope.user}
+        navigate={~p"/games/new"}
+        class="font-semibold hover:text-primary"
+      >
+        + Adicionar jogo
       </.link>
-    </:action>
-  </.table>
+    </div>
+
+    <form method="get" action={~p"/games"} class="flex items-center gap-2">
+      <input :if={@q != ""} type="hidden" name="q" value={@q} />
+      <label for="sort" class="text-base-content/60">Ordenar por</label>
+      <select
+        id="sort"
+        name="sort"
+        onchange="this.form.submit()"
+        class="select select-sm w-auto font-semibold text-primary"
+      >
+        <option :for={{value, label} <- sort_options()} value={value} selected={value == @sort}>
+          {label}
+        </option>
+      </select>
+      <noscript>
+        <button type="submit" class="btn btn-sm">Aplicar</button>
+      </noscript>
+    </form>
+  </div>
+
+  <div :if={@games == []} class="rounded-box border border-base-300 p-8 text-center text-base-content/60">
+    <%= if @q != "" do %>
+      Nenhum jogo encontrado para “{@q}”.
+      <.link navigate={~p"/games"} class="link font-semibold">Ver todos</.link>
+    <% else %>
+      Nenhum jogo no catálogo ainda.
+    <% end %>
+  </div>
+
+  <ul :if={@games != []} class="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+    <li :for={game <- @games}>
+      <.link
+        navigate={~p"/games/#{game}"}
+        title={game.title}
+        class="group block rounded-box focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <img
+          src={cover_src(game)}
+          alt={game.title}
+          class="aspect-[3/4] w-full rounded-box object-cover ring-1 ring-base-300 group-hover:ring-2 group-hover:ring-primary"
+        />
+      </.link>
+    </li>
+  </ul>
 </Layouts.app>

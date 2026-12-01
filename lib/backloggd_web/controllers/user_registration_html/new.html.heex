@@ -1,29 +1,8 @@
 <Layouts.app flash={@flash} current_scope={@current_scope}>
-  <div class="mx-auto max-w-sm">
-    <div class="text-center">
-      <.header>
-        Register for an account
-        <:subtitle>
-          Already registered?
-          <.link navigate={~p"/users/log-in"} class="font-semibold text-brand hover:underline">
-            Log in
-          </.link>
-          to your account now.
-        </:subtitle>
-      </.header>
-    </div>
+  <div class="mx-auto max-w-md py-6">
+    <h1 class="text-center text-4xl font-light tracking-tight sm:text-5xl">Crie sua conta</h1>
 
-    <.form :let={f} for={@changeset} action={~p"/users/register"}>
-      <.input
-        field={f[:email]}
-        type="email"
-        label="Email"
-        autocomplete="username"
-        spellcheck="false"
-        required
-        phx-mounted={JS.focus()}
-      />
-
+    <.form :let={f} for={@changeset} action={~p"/users/register"} class="mt-8">
       <.input
         field={f[:username]}
         type="text"
@@ -31,11 +10,32 @@
         autocomplete="nickname"
         spellcheck="false"
         required
+        phx-mounted={JS.focus()}
       />
+      <p class="-mt-1 pb-3 text-xs text-base-content/60">
+        Letras, números e _ (de 3 a 30 caracteres).
+      </p>
 
-      <.button phx-disable-with="Creating account..." class="btn btn-primary w-full">
-        Create an account
-      </.button>
+      <.input
+        field={f[:email]}
+        type="email"
+        label="Email"
+        autocomplete="username"
+        spellcheck="false"
+        required
+      />
+      <p class="-mt-1 pb-3 text-xs text-base-content/60">
+        Você vai receber um link para confirmar a conta e entrar.
+      </p>
+
+      <button type="submit" phx-disable-with="Criando conta..." class="btn btn-primary w-full">
+        Criar conta
+      </button>
     </.form>
+
+    <p class="mt-6 text-center text-sm font-semibold">
+      Já tem uma conta?
+      <.link navigate={~p"/users/log-in"} class="link link-primary">Entre</.link>
+    </p>
   </div>
 </Layouts.app>
