@@ -42,7 +42,6 @@
 
     <.form :let={f} for={@form} id="login_form_magic" action={~p"/users/log-in"}>
       <.input
-        id="user_email_magic"
         readonly={!!@current_scope}
         field={f[:email]}
         type="email"

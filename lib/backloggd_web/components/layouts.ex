@@ -15,7 +15,7 @@ defmodule BackloggdWeb.Layouts do
   Tema do daisyUI usado no site. Para trocar, mude o nome aqui e no
   `themes:` do assets/css/app.css.
   """
-  def theme, do: "night"
+  def theme, do: "forest"
 
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :current_scope, :map, default: nil, doc: "the current scope"

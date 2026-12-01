@@ -10,7 +10,7 @@ defmodule BackloggdWeb.GameControllerTest do
   describe "index" do
     test "lists all games", %{conn: conn} do
       conn = get(conn, ~p"/games")
-      assert html_response(conn, 200) =~ "Listing Games"
+      assert html_response(conn, 200) =~ "Ordenar por"
     end
   end
 
