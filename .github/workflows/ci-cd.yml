@@ -75,10 +75,18 @@ jobs:
 
       - run: mix deps.get
 
+      # Compila antes, para que as mensagens de compilação não se misturem
+      # com o JSON do Credo.
+      - run: mix compile
+
       # O Credo sai com código diferente de 0 quando encontra problemas;
-      # o "|| true" deixa o job seguir para abrir as issues.
+      # o "|| true" deixa o job seguir para abrir as issues. O sed guarda só
+      # a parte JSON da saída (do primeiro "{" no início de linha em diante).
       - name: Rodar Credo
-        run: mix credo --strict --format json > credo.json || true
+        run: |
+          mix credo --strict --format json > credo_raw.txt || true
+          sed -n '/^{/,$p' credo_raw.txt > credo.json
+          jq empty credo.json
 
       - name: Mostrar relatório
         run: cat credo.json
