@@ -4,9 +4,12 @@ defmodule BackloggdWeb.GameController do
   alias Backloggd.Catalog
   alias Backloggd.Catalog.Game
 
-  def index(conn, _params) do
-    games = Catalog.list_games()
-    render(conn, :index, games: games)
+  def index(conn, params) do
+    q = String.trim(params["q"] || "")
+    sort = if params["sort"] in ~w(popular title recent), do: params["sort"], else: "popular"
+
+    games = Catalog.list_games(search: q, sort: sort)
+    render(conn, :index, games: games, q: q, sort: sort)
   end
 
   def new(conn, _params) do

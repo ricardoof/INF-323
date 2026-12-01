@@ -3,7 +3,7 @@
 Clone do [Backloggd](https://backloggd.com) feito em Elixir com Phoenix (MVC tradicional: controllers + templates HEEx).
 A ideia é a de um "Letterboxd de jogos": cada pessoa registra os jogos que jogou, está jogando ou quer jogar, dá nota, escreve reviews e, futuramente, monta listas e segue outras pessoas.
 
-Este repositório já traz a camada de dados pronta (tabelas, schemas e seed). As telas finais ficam a cargo do time de front.
+Este repositório já traz a camada de dados pronta (tabelas, schemas e seed), a home e as telas de login, cadastro e catálogo. As demais telas ficam a cargo do time de front.
 
 ## Funcionalidades prontas
 
@@ -15,14 +15,20 @@ Este repositório já traz a camada de dados pronta (tabelas, schemas e seed). A
   - Slug gerado automaticamente a partir do título (`Pokémon Red` → `pokemon-red`) e usado na URL (`/games/hollow-knight`)
   - Plataformas e gêneros ligados aos jogos (relações N:N)
   - Capas como arquivos estáticos em `priv/static/images/covers/`
-  - Telas de CRUD de jogos geradas pelo Phoenix (ver observação abaixo)
-- **Biblioteca do usuário** (apenas tabelas e schemas)
+  - Catálogo em grade de capas, com busca pelo título e ordenação por popularidade, título ou lançamento
+  - Telas de detalhe, criação e edição de jogos geradas pelo Phoenix (ver observação abaixo)
+- **Interface**
+  - Home com números gerais, jogos em alta e reviews recentes
+  - Telas de login e cadastro em português
+  - Cabeçalho com busca de jogos e rodapé em todas as páginas internas
+  - Cores de um tema pronto do daisyUI (ver "Tema e cores")
+- **Biblioteca do usuário** (tabelas, schemas e as consultas usadas na home)
   - `logs`: status, nota e data em que o usuário jogou cada jogo
   - `reviews`: texto da review, com marcação de spoiler, opcionalmente ligada a um log
-- **Seed idempotente** com 6 plataformas, 8 gêneros e 8 jogos com capas (rodar mais de uma vez não duplica nada)
+- **Seed idempotente** com 6 plataformas, 8 gêneros, 8 jogos com capas, 3 usuários de demonstração e seus logs e reviews (rodar mais de uma vez não duplica nada)
 - **Testes** passando (`mix test`)
 
-> **Sobre as telas de jogos:** `GameController` e a pasta `game_html/` são as telas geradas pelo Phoenix. Servem como exemplo de controller + template e para testar o seed, e podem ser reescritas ou removidas pelo time de front.
+> **Sobre as telas de jogos:** a listagem (`game_html/index.html.heex`) já está no visual do projeto. As telas de detalhe, criação e edição (`show`, `new`, `edit`) ainda são as geradas pelo Phoenix: servem como exemplo e podem ser reescritas pelo time de front.
 
 ## Pré-requisitos
 
@@ -50,6 +56,18 @@ Acesse http://localhost:4000.
 
 Em desenvolvimento, os emails de login (link mágico) aparecem em http://localhost:4000/dev/mailbox.
 
+### Usuários de demonstração
+
+O seed cria três contas já confirmadas, todas com a senha `backloggd123`:
+
+| Username | Email |
+| --- | --- |
+| ana | ana@example.com |
+| bruno | bruno@example.com |
+| carla | carla@example.com |
+
+Elas já têm jogos registrados com status, notas e reviews, para as telas terem dados reais. São só para desenvolvimento.
+
 Comandos úteis:
 
 | Comando | O que faz |
@@ -71,7 +89,7 @@ Comandos úteis:
 
 | Método | Caminho | Controller | Descrição |
 | --- | --- | --- | --- |
-| GET | `/games` | `GameController :index` | Lista os jogos |
+| GET | `/games` | `GameController :index` | Lista os jogos. Aceita `?q=` (busca pelo título) e `?sort=` (`popular`, `title` ou `recent`) |
 | GET | `/games/new` | `GameController :new` | Formulário de novo jogo |
 | POST | `/games` | `GameController :create` | Cria um jogo |
 | GET | `/games/:slug` | `GameController :show` | Página do jogo |
@@ -272,10 +290,25 @@ Não têm schema próprio: são usadas pelo `many_to_many` em `Game`, `Platform`
 | Módulo | Responsabilidade |
 | --- | --- |
 | `Backloggd.Accounts` | Usuários e autenticação |
-| `Backloggd.Catalog` | Jogos, plataformas e gêneros (`list_games/0`, `get_game_by_slug!/1`, `create_game/1`, `update_game/2`, `delete_game/1`) |
-| `Backloggd.Library` | Schemas `Log` e `Review` (as funções de contexto ficam com o time) |
+| `Backloggd.Catalog` | Jogos, plataformas e gêneros (`list_games/0`, `list_games/1` com busca e ordenação, `list_trending_games/1`, `get_game_by_slug!/1`, `create_game/1`, `update_game/2`, `delete_game/1`) |
+| `Backloggd.Library` | Logs e reviews. Por enquanto só `list_recent_reviews/1` e `home_stats/0`, usadas na home |
+| `BackloggdWeb.Layouts` | `app/1` (cabeçalho, conteúdo e rodapé das páginas internas) e `theme/0` (tema do daisyUI) |
+| `BackloggdWeb.PageHTML` | Home e helpers reaproveitáveis: `stars/1` (nota em estrelas), `cover_src/1`, `status_label/1`, `format_date/1` |
 
 Ao criar logs e reviews, o `user_id` não passa pelo `cast` do changeset de propósito. Defina o dono no código, por exemplo `%Log{user_id: user.id}`, para que um formulário não consiga gravar em nome de outra pessoa.
+
+## Tema e cores
+
+As telas usam o tema **night**, um dos temas prontos do daisyUI. Nenhuma cor é fixa no código: tudo vem das classes do tema (`bg-base-100`, `text-base-content`, `btn btn-primary`, `input`, `select`…), então ao trocar o tema o site inteiro muda junto.
+
+Para trocar, altere o nome em dois lugares:
+
+1. `assets/css/app.css`, no bloco do plugin: `themes: night;`
+2. `lib/backloggd_web/components/layouts.ex`: `def theme, do: "night"`
+
+Depois reinicie o `mix phx.server`. Opções de temas escuros: `dracula`, `sunset`, `dim`, `forest`, `coffee`. A lista completa está na [documentação do daisyUI](https://daisyui.com/docs/themes/).
+
+Ao criar telas novas, envolva o conteúdo em `<Layouts.app flash={@flash} current_scope={@current_scope}>` e use as classes do tema em vez de cores fixas.
 
 ## Capas dos jogos
 
@@ -288,7 +321,7 @@ As capas ficam em `priv/static/images/covers/`, em `.jpg`, com o nome igual ao s
 
 ## O que falta
 
-Roteiro sugerido, na ordem: decisões e proteção do CRUD, contexto `Library` e seed de demonstração, página do jogo e log, e por fim perfil, catálogo e a parte social.
+Roteiro sugerido, na ordem: decisões e proteção do CRUD, contexto `Library`, página do jogo e log, e por fim perfil e a parte social.
 
 ### Antes de tudo
 
@@ -297,23 +330,21 @@ Roteiro sugerido, na ordem: decisões e proteção do CRUD, contexto `Library` e
 
 ### Back-end
 
-- **Contexto `Library`:** funções como `list_user_logs/1`, `create_log/2`, `update_log/2`, `delete_log/1`, `list_game_reviews/1` e `create_review/2`. Hoje só existem os schemas.
+- **Contexto `Library`:** funções como `list_user_logs/1`, `create_log/2`, `update_log/2`, `delete_log/1`, `list_game_reviews/1` e `create_review/2`. Hoje só existem as consultas da home.
 - **Consultas agregadas:** nota média de cada jogo, quantidade de pessoas que jogaram, jogos mais populares.
-- **Busca e filtros:** procurar jogos pelo título e filtrar por plataforma e gênero.
+- **Filtros:** filtrar jogos por plataforma e gênero (a busca pelo título já existe).
 - **Paginação** nas listagens de jogos e reviews.
-- **Seed de demonstração:** alguns usuários com logs e reviews, para o front ter dados reais.
 - **Testes** para tudo isso.
 
 ### Front-end
 
-- **Home.**
 - **Página do jogo:** capa, informações, plataformas, gêneros, nota média e reviews, com botões para registrar o jogo na biblioteca.
 - **Formulário de log:** status, nota em estrelas, plataforma e data.
 - **Reviews:** escrever e ler, escondendo o texto quando tem spoiler.
 - **Perfil do usuário** (`/users/:username`): jogos por status, reviews e estatísticas. Precisa de rota e controller novos.
-- **Catálogo em grade de capas**, com busca e filtros.
-- **Estilo das telas de login, cadastro e configurações**, hoje no visual padrão do Phoenix.
-- **Layout geral:** cabeçalho com navegação, link para o perfil e logout no lugar dos links padrão do Phoenix.
+- **Filtros no catálogo** por plataforma e gênero, quando o back-end tiver as consultas.
+- **Telas de configurações e de criação e edição de jogos**, que ainda estão no visual gerado pelo Phoenix.
+- **Link para o perfil no cabeçalho**, quando a página de perfil existir.
 
 ### Fase 2, social
 

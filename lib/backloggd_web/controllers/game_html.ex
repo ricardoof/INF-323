@@ -3,6 +3,12 @@ defmodule BackloggdWeb.GameHTML do
 
   embed_templates "game_html/*"
 
+  defdelegate cover_src(game), to: BackloggdWeb.PageHTML
+
+  def sort_options do
+    [{"popular", "Popularidade"}, {"title", "Título"}, {"recent", "Lançamento"}]
+  end
+
   @doc """
   Renders a game form.
 

@@ -22,6 +22,37 @@ defmodule Backloggd.Catalog do
   end
 
   @doc """
+  Lista jogos com busca pelo título e ordenação.
+
+  Opções: `:search` (texto) e `:sort` ("popular", "title" ou "recent").
+  """
+  def list_games(opts) do
+    Game
+    |> filter_search(Keyword.get(opts, :search, ""))
+    |> sort_games(Keyword.get(opts, :sort, "popular"))
+    |> Repo.all()
+  end
+
+  defp filter_search(query, ""), do: query
+
+  defp filter_search(query, term) do
+    pattern = "%" <> String.replace(term, ~r/[\\%_]/, "\\\\\\0") <> "%"
+    where(query, [g], ilike(g.title, ^pattern))
+  end
+
+  defp sort_games(query, "title"), do: order_by(query, [g], asc: g.title)
+
+  defp sort_games(query, "recent"),
+    do: order_by(query, [g], desc_nulls_last: g.release_date, asc: g.title)
+
+  defp sort_games(query, _popular) do
+    from g in query,
+      left_join: l in assoc(g, :logs),
+      group_by: g.id,
+      order_by: [desc: count(l.id), asc: g.title]
+  end
+
+  @doc """
   Gets a single game.
 
   Raises `Ecto.NoResultsError` if the Game does not exist.
@@ -102,5 +133,15 @@ defmodule Backloggd.Catalog do
   """
   def change_game(%Game{} = game, attrs \\ %{}) do
     Game.changeset(game, attrs)
+  end
+
+  def list_trending_games(limit \\ 6) do
+    from(g in Game,
+      left_join: l in assoc(g, :logs),
+      group_by: g.id,
+      order_by: [desc: count(l.id), desc: g.release_date],
+      limit: ^limit
+    )
+    |> Repo.all()
   end
 end
