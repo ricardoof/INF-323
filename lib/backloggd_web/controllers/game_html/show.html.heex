@@ -1,24 +1,185 @@
-<Layouts.app flash={@flash}>
-  <.header>
-    Game {@game.id}
-    <:subtitle>This is a game record from your database.</:subtitle>
-    <:actions>
-      <.button navigate={~p"/games"}>
-        <.icon name="hero-arrow-left" />
-      </.button>
-      <.button variant="primary" navigate={~p"/games/#{@game}/edit?return_to=show"}>
-        <.icon name="hero-pencil-square" /> Edit game
-      </.button>
-    </:actions>
-  </.header>
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <%!-- Faixa de cor no topo (sem imagem) --%>
+  <div
+    aria-hidden="true"
+    class="h-32 rounded-box sm:h-44"
+    style="background: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 35%, transparent), color-mix(in oklab, var(--color-secondary) 20%, transparent))"
+  >
+  </div>
 
-  <.list>
-    <:item title="Title">{@game.title}</:item>
-    <:item title="Slug">{@game.slug}</:item>
-    <:item title="Summary">{@game.summary}</:item>
-    <:item title="Release date">{@game.release_date}</:item>
-    <:item title="Cover url">
-      <img src={@game.cover_url} alt={"Capa de #{@game.title}"} class="w-44 rounded" />
-    </:item>
-  </.list>
+  <div class="grid gap-8 md:grid-cols-[13rem_1fr] md:px-6">
+    <%!-- Coluna da esquerda: capa e registro do usuário --%>
+    <aside class="-mt-20 space-y-4 md:-mt-28">
+      <img
+        src={cover_src(@game)}
+        alt={"Capa de #{@game.title}"}
+        class="mx-auto aspect-[3/4] w-40 rounded-box object-cover shadow-lg ring-1 ring-base-300 md:w-full"
+      />
+
+      <%= if @current_scope && @current_scope.user do %>
+        <div class="rounded-box bg-base-200 p-4 text-sm">
+          <%= if @user_log do %>
+            <p class="text-xs uppercase tracking-wide text-base-content/60">Seu registro</p>
+            <p class="mt-2 flex items-center gap-1.5 font-semibold">
+              <span class={["size-2 rounded-sm", status_dot(@user_log.status)]}></span>
+              {status_label(@user_log.status)}
+            </p>
+            <div :if={@user_log.rating} class="mt-2"><.stars rating={@user_log.rating} /></div>
+            <p :if={@user_log.platform} class="mt-2 text-base-content/60">
+              em {@user_log.platform.name}
+            </p>
+          <% else %>
+            <p class="text-base-content/60">Você ainda não registrou este jogo.</p>
+          <% end %>
+        </div>
+
+        <div class="flex gap-2 text-sm">
+          <.link navigate={~p"/games/#{@game}/edit"} class="btn btn-sm btn-ghost flex-1">
+            <.icon name="hero-pencil-square" class="size-4" /> Editar
+          </.link>
+          <.link
+            href={~p"/games/#{@game}"}
+            method="delete"
+            data-confirm="Apagar este jogo do catálogo?"
+            class="btn btn-sm btn-ghost flex-1 text-error"
+          >
+            <.icon name="hero-trash" class="size-4" /> Apagar
+          </.link>
+        </div>
+      <% else %>
+        <.link href={~p"/users/log-in"} class="btn btn-primary btn-block">
+          Entre para registrar
+        </.link>
+      <% end %>
+    </aside>
+
+    <%!-- Coluna da direita: informações, números e reviews --%>
+    <div class="min-w-0 md:pt-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{@game.title}</h1>
+        <p :if={@game.release_date} class="rounded-box border border-base-300 px-3 py-1.5 text-sm">
+          <span class="font-semibold">Lançamento</span>
+          <span class="ml-2 tabular-nums">{format_release(@game.release_date)}</span>
+        </p>
+      </div>
+
+      <p :if={@game.summary} class="mt-4 max-w-3xl leading-relaxed text-base-content/80">
+        {@game.summary}
+      </p>
+
+      <dl class="mt-6 grid grid-cols-[7rem_1fr] items-center gap-y-3 border-b border-base-300 pb-6 text-sm">
+        <dt class="text-xs uppercase tracking-wide text-base-content/60">Gêneros</dt>
+        <dd class="flex flex-wrap gap-2">
+          <span :for={genre <- @game.genres} class="badge badge-soft badge-primary">{genre.name}</span>
+          <span :if={@game.genres == []} class="text-base-content/60">Não informado</span>
+        </dd>
+
+        <dt class="text-xs uppercase tracking-wide text-base-content/60">Plataformas</dt>
+        <dd class="flex flex-wrap gap-2">
+          <span :for={platform <- @game.platforms} class="badge badge-outline">
+            <.icon name="hero-computer-desktop-micro" class="size-3.5" /> {platform.name}
+          </span>
+          <span :if={@game.platforms == []} class="text-base-content/60">Não informado</span>
+        </dd>
+      </dl>
+
+      <%!-- Números --%>
+      <div class="mt-6 grid gap-4 lg:grid-cols-[12rem_1fr_9rem]">
+        <section class="rounded-box bg-base-200 p-4 text-center" aria-labelledby="avg-title">
+          <h2 id="avg-title" class="text-sm text-base-content/70">Nota média</h2>
+          <p class="mt-1 text-4xl font-bold tabular-nums">{format_avg(@stats.average)}</p>
+          <div
+            class="mt-3 flex h-16 items-end gap-0.5"
+            role="img"
+            aria-label={"Distribuição de #{@stats.ratings} notas"}
+          >
+            <span
+              :for={count <- @stats.rating_distribution}
+              class="flex-1 rounded-t-sm bg-primary"
+              style={"height: #{bar_height(count, @stats.rating_distribution)}%"}
+              title={"#{count}"}
+            >
+            </span>
+          </div>
+          <div class="mt-1 flex justify-between text-xs text-base-content/60">
+            <span>½★</span><span>5★</span>
+          </div>
+        </section>
+
+        <section class="rounded-box bg-base-200 p-2" aria-label="Registros">
+          <ul class="divide-y divide-base-300 text-sm">
+            <li :for={{label, value, icon} <- status_rows(@stats)} class="flex items-center gap-3 px-2 py-2">
+              <.icon name={icon} class="size-4 text-base-content/60" />
+              <span class="flex-1">{label}</span>
+              <span class="tabular-nums">{format_count(value)}</span>
+            </li>
+          </ul>
+        </section>
+
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-1">
+          <div class="rounded-box bg-base-200 p-4 text-center">
+            <p class="text-2xl font-bold tabular-nums">{format_count(@stats.reviews)}</p>
+            <p class="flex items-center justify-center gap-1 text-sm text-base-content/70">
+              <.icon name="hero-chat-bubble-left-right-micro" class="size-4" /> Reviews
+            </p>
+          </div>
+          <div class="rounded-box bg-base-200 p-4 text-center">
+            <p class="text-2xl font-bold tabular-nums">{format_count(@stats.ratings)}</p>
+            <p class="flex items-center justify-center gap-1 text-sm text-base-content/70">
+              <.icon name="hero-star-micro" class="size-4" /> Notas
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Reviews --%>
+      <section class="mt-10" aria-labelledby="reviews-title">
+        <h2 id="reviews-title" class="border-b border-base-300 pb-2 text-xl font-semibold">Reviews</h2>
+
+        <p :if={@reviews == []} class="py-6 text-sm text-base-content/60">
+          Ninguém escreveu sobre este jogo ainda.
+        </p>
+
+        <article :for={review <- @reviews} class="flex gap-4 border-b border-base-300 py-5">
+          <div
+            aria-hidden="true"
+            class="grid size-10 shrink-0 place-items-center rounded-full bg-base-300 font-semibold uppercase"
+          >
+            {String.first(review.user.username)}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <p class="text-sm text-base-content/60">
+                <span class="text-base font-semibold text-base-content">{review.user.username}</span>
+                avaliou {@game.title}
+              </p>
+              <time datetime={DateTime.to_iso8601(review.inserted_at)} class="text-xs text-base-content/60">
+                {format_date(review.inserted_at)}
+              </time>
+            </div>
+
+            <div :if={review.log} class="mt-1 flex flex-wrap items-center gap-3 text-sm">
+              <.stars :if={review.log.rating} rating={review.log.rating} />
+              <span class="flex items-center gap-1.5 text-base-content/60">
+                <span class={["size-2 rounded-sm", status_dot(review.log.status)]}></span>
+                {status_label(review.log.status)}
+                <span :if={review.log.platform}>em {review.log.platform.name}</span>
+              </span>
+            </div>
+
+            <details :if={review.spoilers} class="mt-3 text-sm">
+              <summary class="cursor-pointer text-base-content/60 hover:text-base-content">
+                Esta review tem spoilers. Mostrar mesmo assim
+              </summary>
+              <p class="mt-2 leading-relaxed text-base-content/80">{review.body}</p>
+            </details>
+            <p :if={!review.spoilers} class="mt-3 text-sm leading-relaxed text-base-content/80">
+              {review.body}
+            </p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
 </Layouts.app>

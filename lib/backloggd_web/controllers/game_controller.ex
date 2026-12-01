@@ -1,7 +1,7 @@
 defmodule BackloggdWeb.GameController do
   use BackloggdWeb, :controller
 
-  alias Backloggd.Catalog
+  alias Backloggd.{Catalog, Library}
   alias Backloggd.Catalog.Game
 
   def index(conn, params) do
@@ -29,9 +29,17 @@ defmodule BackloggdWeb.GameController do
     end
   end
 
-  def show(conn, %{"id" => id}) do
-    game = Catalog.get_game_by_slug!(id)
-    render(conn, :show, game: game)
+  def show(conn, %{"id" => slug}) do
+    game = Catalog.get_game_for_page!(slug)
+    user = conn.assigns.current_scope && conn.assigns.current_scope.user
+
+    render(conn, :show,
+      page_title: game.title,
+      game: game,
+      stats: Library.game_stats(game.id),
+      reviews: Library.list_game_reviews(game.id),
+      user_log: user && Library.get_user_log(user, game.id)
+    )
   end
 
   def edit(conn, %{"id" => id}) do

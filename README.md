@@ -198,8 +198,6 @@ erDiagram
     }
 ```
 
-O GitHub desenha o diagrama automaticamente. A versão com as tabelas da fase 2 e as decisões em aberto está no [doc de modelagem](https://claude.ai/artifact/U33GqEguEg54WbXzLNfv5q).
-
 ## Tabelas
 
 Todas as tabelas, exceto as de junção, também têm `id`, `inserted_at` e `updated_at`.
@@ -283,7 +281,7 @@ Não têm schema próprio: são usadas pelo `many_to_many` em `Game`, `Platform`
 
 ### Fase 2 (planejada, ainda não criada)
 
-`lists`, `list_items`, `follows` e `likes`. Os campos estão descritos no [doc de modelagem](https://claude.ai/artifact/U33GqEguEg54WbXzLNfv5q).
+`lists`, `list_items`, `follows` e `likes`.
 
 ## Organização do código
 

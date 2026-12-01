@@ -144,4 +144,10 @@ defmodule Backloggd.Catalog do
     )
     |> Repo.all()
   end
+
+  def get_game_for_page!(slug) do
+    Game
+    |> Repo.get_by!(slug: slug)
+    |> Repo.preload([:platforms, :genres])
+  end
 end
