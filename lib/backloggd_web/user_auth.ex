@@ -201,6 +201,7 @@ defmodule BackloggdWeb.UserAuth do
   Sends the user an email with the magic link to log in.
   """
 
+  #teste
 
   def deliver_login_instructions(user) do
     Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
@@ -211,7 +212,7 @@ defmodule BackloggdWeb.UserAuth do
       conn
     else
       conn
-      |> put_flash(:error, "You must login to access this page.")
+      |> put_flash(:error, "You must log in to access this page.")
       |> maybe_store_return_to()
       |> redirect(to: ~p"/users/log-in")
       |> halt()
