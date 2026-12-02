@@ -198,17 +198,21 @@ defmodule BackloggdWeb.UserAuth do
   defp signed_in_path(_conn), do: ~p"/"
 
   @doc """
+  Returns the logged in user, or nil when nobody is logged in.
+  """
+  def current_user(conn) do
+    conn.assigns.current_scope && conn.assigns.current_scope.user
+  end
+
+  @doc """
   Sends the user an email with the magic link to log in.
   """
-
-  #teste2
-
   def deliver_login_instructions(user) do
     Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
   end
 
   def require_authenticated_user(conn, _opts) do
-    if conn.assigns.current_scope && conn.assigns.current_scope.user do
+    if current_user(conn) do
       conn
     else
       conn
