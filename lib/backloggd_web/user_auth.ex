@@ -201,7 +201,7 @@ defmodule BackloggdWeb.UserAuth do
   Sends the user an email with the magic link to log in.
   """
 
-  #teste
+  #teste2
 
   def deliver_login_instructions(user) do
     Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"))
