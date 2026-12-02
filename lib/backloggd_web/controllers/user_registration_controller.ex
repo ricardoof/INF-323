@@ -3,6 +3,7 @@ defmodule BackloggdWeb.UserRegistrationController do
 
   alias Backloggd.Accounts
   alias Backloggd.Accounts.User
+  alias BackloggdWeb.UserAuth
 
   def new(conn, _params) do
     changeset = Accounts.change_user_email(%User{})
@@ -12,8 +13,8 @@ defmodule BackloggdWeb.UserRegistrationController do
   def create(conn, %{"user" => user_params}) do
     case Accounts.register_user(user_params) do
       {:ok, user} ->
-        {:ok, _} =
-          UserAuth.deliver_login_instructions(user)
+        {:ok, _} = UserAuth.deliver_login_instructions(user)
+
         conn
         |> put_flash(
           :info,
