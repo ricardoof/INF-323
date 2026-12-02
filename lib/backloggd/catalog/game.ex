@@ -27,7 +27,7 @@ defmodule Backloggd.Catalog.Game do
   @doc false
   def changeset(game, attrs) do
     game
-    |> cast(attrs, [:title, :slug, :summary, :release_date, :cover_url])
+    |> cast(attrs, [:title, :slug, :release_date, :cover_url])
     |> validate_required([:title])
     |> put_slug()
     |> validate_required([:slug])
