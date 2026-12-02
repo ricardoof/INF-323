@@ -32,7 +32,7 @@ defmodule BackloggdWeb.GameController do
   def show(conn, %{"id" => slug}) do
     game = Catalog.get_game_for_page!(slug)
 
-    user = BackloggdWeb.UserAuth.current_user(conn)
+    user = conn.assigns.current_scope && conn.assigns.current_scope.user
 
     render(conn, :show,
       page_title: game.title,
