@@ -204,6 +204,13 @@ defmodule BackloggdWeb.UserAuth do
     conn.assigns.current_scope && conn.assigns.current_scope.user
   end
 
+  def deliver_login_instructions(user) do
+    Accounts.deliver_login_instructions(
+        user,
+        &url(~p"/users/log-in/#{&1}")
+      )# Implementation for delivering login instructions
+  end
+
 
   def require_authenticated_user(conn, _opts) do
     if current_user(conn) do

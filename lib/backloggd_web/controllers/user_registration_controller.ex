@@ -13,11 +13,7 @@ defmodule BackloggdWeb.UserRegistrationController do
     case Accounts.register_user(user_params) do
       {:ok, user} ->
         {:ok, _} =
-          Accounts.deliver_login_instructions(
-            user,
-            &url(~p"/users/log-in/#{&1}")
-          )
-
+          UserAuth.deliver_login_instructions(user)
         conn
         |> put_flash(
           :info,
